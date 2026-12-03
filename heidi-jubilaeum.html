@@ -28,8 +28,8 @@
 }
 
 :root {
-  /* GRF Evolution Styleguide – Granit-Familie */
-  --granit: #79775F;
+  /* GRF Evolution Styleguide – Waldgrün-Familie */
+  --waldgruen: #115740;
   --grf-black: #191813;
   --grf-black-80: #474642;
   --font-circular: "CircularGraubuendenWeb", "Circular Std", "CircularStd", "DM Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
@@ -49,7 +49,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-:focus-visible { outline: 2px solid #666450; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--waldgruen); outline-offset: 2px; }
 
 .wrap { max-width: 1160px; margin: 0 auto; padding: 24px 16px 32px; overflow-x: hidden; }
 
@@ -74,8 +74,8 @@ body {
   line-height: 1.25;
 }
 
-/* Themen: Mobile eine Spalte, Jahreszahl über der Beschreibung */
-.facts { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 48px; margin: 0; }
+/* Themen: Mobile eine Spalte mit horizontalen Trennern, Jahreszahl über der Beschreibung */
+.facts { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
 .fact {
   position: relative;
   display: flex;
@@ -84,7 +84,7 @@ body {
   min-width: 0;
   padding: 16px 0 24px;
 }
-.fact::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--granit); transform-origin: left center; }
+.fact::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--waldgruen); transform-origin: left center; }
 .fact:nth-child(1) { --i: 0; }
 .fact:nth-child(2) { --i: 1; }
 .fact:nth-child(3) { --i: 2; }
@@ -99,6 +99,7 @@ body {
 .fact dd {
   order: -1;                       /* Jahreszahl visuell oben, im Code bleibt die Beschreibung zuerst */
   margin: 0;
+  color: var(--waldgruen);
   font-family: var(--font-mix);
   font-weight: 400;
   font-size: clamp(40px, 11vw, 48px);
@@ -106,12 +107,18 @@ body {
   white-space: nowrap;
 }
 
+/* Desktop: drei Spalten mit vertikalen Trennern zwischen den Themen */
 @media (min-width: 761px) {
   .wrap { padding: 32px 24px 40px; }
   .page-intro { margin-bottom: 32px; }
   .topline { font-size: clamp(32px, 3.6vw, 42px); }
   .title { font-size: clamp(32px, 3.5vw, 40px); }
-  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
+  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; }
+  .fact { padding: 8px 32px; }
+  .fact:first-child { padding-left: 0; }
+  .fact:last-child { padding-right: 0; }
+  .fact::before { top: 0; bottom: 0; left: 0; right: auto; width: 2px; height: auto; transform-origin: center top; }
+  .fact:first-child::before { display: none; }
   .fact dd { font-size: clamp(44px, 5vw, 64px); }
 }
 
@@ -126,8 +133,13 @@ body {
   .go .fact dd { animation: rise .65s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(.4s + var(--i) * .15s); }
   .go .fact dt { animation: rise .6s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(.55s + var(--i) * .15s); }
 }
+@media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
+  .anim .fact::before { transform: scaleY(0); }
+  .go .fact::before { animation-name: lineV; }
+}
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes line { to { transform: scaleX(1); } }
+@keyframes lineV { to { transform: scaleY(1); } }
 </style>
 <noscript><style>
 .anim .page-intro, .anim .fact dt, .anim .fact dd { opacity: 1; transform: none; }
