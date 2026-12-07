@@ -1519,7 +1519,7 @@ window.qrcode = function (type, level) { return new QRCode(type || -1, LV[level]
 /* ---------- Konfiguration ---------- */
 // Der Postkarten-Versand läuft über das PHP-Backend (api/postcards.php → lib/postcard.php), das MyPostcard aufruft; Zugangsdaten bleiben serverseitig.
 // Lokal per Doppelklick geöffnet (file://) wird der Versand nur simuliert.
-const POSTCARD_API = { endpoint: 'api/postcards.php', config: 'api/config.php', challenge: 'api/challenge.php', mock: location.protocol === 'file:' };
+const POSTCARD_API = { endpoint: 'api/postcards.php', config: 'api/config.php', challenge: 'api/challenge.php', mock: true };
 const MPC_TEXT_MAX = 450;                          // MyPostcard: max. 450 Zeichen Text auf der Rückseite
 // Druckweg kommt vom Server (GET api/config.php):
 //   standard  – wir liefern das Vorderseitenbild + Text, MyPostcard setzt die Rückseite (CTA mit QR vorne)
@@ -2065,6 +2065,42 @@ if (!POSTCARD_API.mock) fetch(POSTCARD_API.config).then(r => r.ok ? r.json() : n
 Promise.all([ready,
   document.fonts.load(`700 84px ${HEAD}`), document.fonts.load(`40px ${HAND}`), document.fonts.load(`700 22px ${BODY}`), document.fonts.load(`400 38px ${BODY}`)
 ].map(p => p.catch(() => {}))).then(() => { stampCanvas = null; redraw(); });
+</script>
+<script>
+/* ===== GRF Auto-Height Sender für Drupal iFrame ===== */
+(function () {
+  var lastHeight = 0, scheduled = false;
+  function getHeight() {
+    var b = document.body;
+    if (!b) return 0;
+    return Math.ceil(Math.max(b.scrollHeight, b.offsetHeight, b.getBoundingClientRect().height));
+  }
+  function send() {
+    scheduled = false;
+    var h = getHeight();
+    if (h > 0 && Math.abs(h - lastHeight) > 1) {
+      lastHeight = h;
+      window.parent.postMessage({ type: 'grf-iframe-height', height: h }, '*');
+      window.parent.postMessage({ height: h }, '*');
+    }
+  }
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    (window.requestAnimationFrame || setTimeout)(send, 16);
+  }
+  window.addEventListener('load', schedule);
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', function () { setTimeout(schedule, 300); });
+  document.addEventListener('click', function () { setTimeout(schedule, 100); }, true);
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  [100, 300, 600, 1200, 2500].forEach(function (t) { setTimeout(schedule, t); });
+  schedule();
+})();
 </script>
 </body>
 </html>
